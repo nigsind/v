@@ -1,0 +1,79 @@
+----------------------------------------------------------------------------------
+-- Company: 
+-- Engineer:
+--
+-- Create Date:   15:20:35 26/08/2024
+-- Design Name: 
+-- Module Name:   LCD_TB - Testbench
+-- Project Name:  LCD Interface
+-- Target Device: 
+-- Tool versions: 
+-- Description:   Testbench for LCD module
+--
+-- Dependencies:  LCD.vhd
+--
+-- Revision:
+-- Revision 0.01 - File Created
+-- Additional Comments:
+----------------------------------------------------------------------------------
+
+LIBRARY ieee;
+USE ieee.std_logic_1164.ALL;
+
+ENTITY LCD_TB IS
+END LCD_TB;
+
+ARCHITECTURE behavior OF LCD_TB IS
+
+    -- Component Declaration for the Unit Under Test (UUT)
+    COMPONENT LCD
+    PORT(
+        clk     : IN  std_logic;
+        lcd_rw  : OUT std_logic;
+        lcd_e   : OUT std_logic;
+        lcd_rs  : OUT std_logic;
+        data    : OUT std_logic_vector(7 downto 0)
+    );
+    END COMPONENT;
+
+    -- Inputs
+    signal clk : std_logic := '0';
+
+    -- Outputs
+    signal lcd_rw : std_logic;
+    signal lcd_e  : std_logic;
+    signal lcd_rs : std_logic;
+    signal data   : std_logic_vector(7 downto 0);
+
+    -- Clock period definition
+    constant clk_period : time := 10 ns;
+
+BEGIN
+    -- Instantiate the Unit Under Test (UUT)
+    uut: LCD PORT MAP (
+        clk => clk,
+        lcd_rw => lcd_rw,
+        lcd_e => lcd_e,
+        lcd_rs => lcd_rs,
+        data => data
+    );
+
+    -- Clock process
+    clk_process : process
+    begin
+        clk <= '0';
+        wait for clk_period/2;
+        clk <= '1';
+        wait for clk_period/2;
+    end process;
+
+    -- Stimulus process
+    stim_proc: process
+    begin
+        -- Wait for global reset
+        wait for 100 ns;
+        -- Simulation will run continuously
+        wait;
+    end process;
+
+END behavior;

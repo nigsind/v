@@ -1,0 +1,114 @@
+----------------------------------------------------------------------------------
+-- Company: 
+-- Engineer: 
+--
+-- Create Date: 20:10:00 11/07/2025
+-- Design Name: Universal Shift Register Testbench
+-- Module Name: USR_TB
+-- Project Name: Universal Shift Register
+-- Target Devices: 
+-- Tool versions: 
+-- Description:
+--   Testbench for Universal Shift Register (USR)
+--
+-- Dependencies: USR.vhd
+--
+-- Revision 0.01 - File Created
+-- Additional Comments:
+----------------------------------------------------------------------------------
+
+LIBRARY ieee;
+USE ieee.std_logic_1164.ALL;
+
+ENTITY USR_TB IS
+END USR_TB;
+
+ARCHITECTURE behavior OF USR_TB IS
+
+    -- Component Declaration for the Unit Under Test (UUT)
+    COMPONENT USR
+        PORT(
+            d     : IN  std_logic_vector(3 downto 0);
+            clk   : IN  std_logic;
+            load  : IN  std_logic;
+            clear : IN  std_logic;
+            m     : IN  std_logic_vector(1 downto 0);
+            q     : OUT std_logic_vector(3 downto 0)
+        );
+    END COMPONENT;
+
+    -- Inputs
+    signal d      : std_logic_vector(3 downto 0) := (others => '0');
+    signal clk    : std_logic := '0';
+    signal load   : std_logic := '0';
+    signal clear  : std_logic := '0';
+    signal m      : std_logic_vector(1 downto 0) := (others => '0');
+
+    -- Outputs
+    signal q      : std_logic_vector(3 downto 0);
+
+    -- Clock period definitions
+    constant clk_period : time := 10 ns;
+
+BEGIN
+
+    -- Instantiate the Unit Under Test (UUT)
+    uut: USR PORT MAP (
+        d => d,
+        clk => clk,
+        load => load,
+        clear => clear,
+        m => m,
+        q => q
+    );
+
+    -- Clock generation process
+    clk_process : process
+    begin
+        clk <= '0';
+        wait for clk_period / 2;
+        clk <= '1';
+        wait for clk_period / 2;
+    end process;
+
+    -- Stimulus process
+    stim_proc: process
+    begin
+        -- Hold reset for 100 ns
+        clear <= '1';
+        wait for 100 ns;
+        clear <= '0';
+
+        -- Test 1: Parallel In Parallel Out (PIPO)
+        m <= "00";
+        d <= "1011";
+        wait for 100 ns;
+
+        -- Test 2: Serial In Parallel Out (SIPO)
+        m <= "01";
+        load <= '1';
+        d <= "1101";
+        wait for 100 ns;
+        load <= '0';
+        wait for 200 ns;
+
+        -- Test 3: Serial In Serial Out (SISO)
+        m <= "10";
+        load <= '1';
+        d <= "0110";
+        wait for 100 ns;
+        load <= '0';
+        wait for 200 ns;
+
+        -- Test 4: Rotate (Circular Shift)
+        m <= "11";
+        load <= '1';
+        d <= "1010";
+        wait for 100 ns;
+        load <= '0';
+        wait for 300 ns;
+
+        wait;
+    end process;
+
+END;

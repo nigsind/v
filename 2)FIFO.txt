@@ -1,0 +1,89 @@
+----------------------------------------------------------------------------------
+-- Company: 
+-- Engineer: 
+-- 
+-- Create Date:    16:12:01 11/07/2025 
+-- Design Name:    FIFO
+-- Module Name:    fifo - Behavioral 
+-- Project Name:   
+-- Target Devices: 
+-- Tool versions:  
+-- Description:    Simple 16x8 FIFO buffer
+--
+-- Dependencies:   None
+--
+-- Revision: 
+-- Revision 0.01 - File Created
+-- Additional Comments: 
+--
+----------------------------------------------------------------------------------
+
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+use IEEE.STD_LOGIC_ARITH.ALL;
+use IEEE.STD_LOGIC_UNSIGNED.ALL;
+-- Note: For newer tools, use numeric_std instead.
+
+entity FIFO is
+    Port (
+        datain  : in  STD_LOGIC_VECTOR (7 downto 0);
+        EN      : in  STD_LOGIC;
+        clk     : in  STD_LOGIC;
+        rst     : in  STD_LOGIC;
+        w       : in  STD_LOGIC;   -- Write enable: '1' = write, '0' = read
+        red     : out STD_LOGIC;   -- Read flag (1 when empty)
+        dataout : out STD_LOGIC_VECTOR (7 downto 0)
+    );
+end FIFO;
+
+architecture Behavioral of FIFO is
+
+    SIGNAL WPTR, RPTR : STD_LOGIC_VECTOR(3 DOWNTO 0);
+    TYPE FIFO_MEM IS ARRAY(15 DOWNTO 0) OF STD_LOGIC_VECTOR(7 DOWNTO 0);
+    SIGNAL MEM : FIFO_MEM;
+
+begin
+
+    process(clk, rst)
+    begin
+        if rst = '1' then
+            WPTR <= "0000";
+            RPTR <= "0000";
+            red  <= '0';
+            dataout <= (others => '0');
+
+        elsif rising_edge(clk) then
+            if EN = '1' then
+                if w = '1' then  -- Write operation
+                    if WPTR < "1111" then
+                        MEM(conv_integer(WPTR)) <= datain;
+                        WPTR <= WPTR + 1;
+                    end if;
+                else              -- Read operation
+                    if RPTR < WPTR then
+                        red <= '0';
+                        dataout <= MEM(conv_integer(RPTR));
+                        RPTR <= RPTR + 1;
+                    else
+                        red <= '1';               -- FIFO empty
+                        dataout <= (others => '0');
+                    end if;
+                end if;
+            end if;
+        end if;
+    end process;
+
+end Behavioral;
+
+
+
+
+
+-- datain = 0010100
+-- dataout = 00010100
+-- clk_period = 10000 ps
+
+
+
+
+

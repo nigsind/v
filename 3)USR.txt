@@ -1,0 +1,99 @@
+----------------------------------------------------------------------------------
+-- Company: 
+-- Engineer: 
+-- 
+-- Create Date: 16:29:12 11/07/2025 
+-- Design Name: Universal Shift Register
+-- Module Name: USR - Behavioral 
+-- Project Name: 
+-- Target Devices: 
+-- Tool versions: 
+-- Description: 
+--   Universal Shift Register with modes:
+--   00 – Parallel In Parallel Out (PIPO)
+--   01 – Serial In Parallel Out (SIPO)
+--   10 – Serial In Serial Out (SISO)
+--   11 – Rotate (Circular Shift)
+--
+-- Dependencies: None
+--
+-- Revision 0.01 - File Created
+-- Additional Comments: 
+----------------------------------------------------------------------------------
+
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+entity USR is
+    Port (
+        d      : in  STD_LOGIC_VECTOR(3 downto 0);
+        clk    : in  STD_LOGIC;
+        load   : in  STD_LOGIC;
+        clear  : in  STD_LOGIC;
+        m      : in  STD_LOGIC_VECTOR(1 downto 0);
+        q      : out STD_LOGIC_VECTOR(3 downto 0)
+    );
+end USR;
+
+architecture Behavioral of USR is
+begin
+    process(clk, m, load, clear)
+        variable temp, p : std_logic_vector(3 downto 0);
+        variable c       : integer := 0;
+    begin
+        if clear = '1' then
+            q <= "0000";
+
+        elsif rising_edge(clk) then
+            c := c + 1;
+            if c = 2 then
+                c := 0;
+
+                case m is
+                    when "00" =>  -- Parallel In Parallel Out
+                        q <= d;
+
+                    when "01" =>  -- Serial In Parallel Out
+                        if (load = '1') then
+                            temp := d;
+                            q <= "0000";
+                        else
+                            q <= "000" & temp(0);
+                            temp := '0' & temp(3 downto 1);
+                        end if;
+
+                    when "10" =>  -- Serial In Serial Out
+                        if (load = '1') then
+                            temp := "0000";
+                            q <= "0000";
+                            p := d;
+                        else
+                            temp := p(0) & temp(3 downto 1);
+                            q <= "000" & temp(0);
+                        end if;
+
+                    when others =>  -- Rotate Right
+                        if (load = '1') then
+                            temp := "0000";
+                            q <= "0000";
+                            p := d;
+                        else
+                            temp := p(0) & temp(3 downto 1);
+                            q <= temp;
+                        end if;
+                end case;
+
+            end if;
+        end if;
+    end process;
+end Behavioral;
+
+
+-- d      = 1011
+-- clk    = 1
+-- load   = 0
+-- clear  = 0
+-- m      = 01
+-- q      = 0001
+-- clk_period = 10000 ps
+

@@ -1,0 +1,84 @@
+----------------------------------------------------------------------------------
+-- Company: 
+-- Engineer: 
+--
+-- Create Date:    14:24:49 02/09/2024
+-- Design Name:    Matrix Keypad Testbench
+-- Module Name:    KEYPAD_TB - behavior
+-- Project Name:   4x4 Matrix Keypad
+-- Target Device:  
+-- Tool versions:  
+-- Description:    Testbench for KEYPAD VHDL Design
+--
+-- Dependencies:   KEYPAD.vhd
+--
+-- Revision:
+-- Revision 0.01 - File Created
+-- Additional Comments:
+----------------------------------------------------------------------------------
+
+LIBRARY ieee;
+USE ieee.std_logic_1164.ALL;
+
+ENTITY KEYPAD_TB IS
+END KEYPAD_TB;
+
+ARCHITECTURE behavior OF KEYPAD_TB IS
+
+    -- Component Declaration for the Unit Under Test (UUT)
+    COMPONENT KEYPAD
+        PORT(
+            rows    : IN  std_logic_vector(3 downto 0);
+            columns : IN  std_logic_vector(3 downto 0);
+            dout    : OUT std_logic_vector(7 downto 0)
+        );
+    END COMPONENT;
+
+    -- Signals
+    signal rows    : std_logic_vector(3 downto 0) := (others => '0');
+    signal columns : std_logic_vector(3 downto 0) := (others => '0');
+    signal dout    : std_logic_vector(7 downto 0);
+
+BEGIN
+
+    -- Instantiate the Unit Under Test (UUT)
+    uut: KEYPAD PORT MAP (
+        rows    => rows,
+        columns => columns,
+        dout    => dout
+    );
+
+    -- Stimulus process
+    stim_proc: process
+    begin
+        -- Test all row-column combinations
+
+        -- Row 1
+        rows <= "0001"; columns <= "0001"; wait for 100 ns;
+        rows <= "0001"; columns <= "0010"; wait for 100 ns;
+        rows <= "0001"; columns <= "0100"; wait for 100 ns;
+        rows <= "0001"; columns <= "1000"; wait for 100 ns;
+
+        -- Row 2
+        rows <= "0010"; columns <= "0001"; wait for 100 ns;
+        rows <= "0010"; columns <= "0010"; wait for 100 ns;
+        rows <= "0010"; columns <= "0100"; wait for 100 ns;
+        rows <= "0010"; columns <= "1000"; wait for 100 ns;
+
+        -- Row 3
+        rows <= "0100"; columns <= "0001"; wait for 100 ns;
+        rows <= "0100"; columns <= "0010"; wait for 100 ns;
+        rows <= "0100"; columns <= "0100"; wait for 100 ns;
+        rows <= "0100"; columns <= "1000"; wait for 100 ns;
+
+        -- Row 4
+        rows <= "1000"; columns <= "0001"; wait for 100 ns;
+        rows <= "1000"; columns <= "0010"; wait for 100 ns;
+        rows <= "1000"; columns <= "0100"; wait for 100 ns;
+        rows <= "1000"; columns <= "1000"; wait for 100 ns;
+
+        -- End simulation
+        wait;
+    end process;
+
+END behavior;

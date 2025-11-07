@@ -1,0 +1,93 @@
+----------------------------------------------------------------------------------
+-- Company: 
+-- Engineer: 
+--
+-- Create Date:    13:52:25 02/09/2024
+-- Design Name:    Matrix Keypad
+-- Module Name:    KEYPAD - Behavioral
+-- Project Name:   4x4 Matrix Keypad Encoder
+-- Target Devices: 
+-- Tool versions: 
+-- Description:    4x4 Matrix Keypad Encoder using VHDL
+--
+-- Dependencies:   None
+--
+-- Revision:
+-- Revision 0.01 - File Created
+-- Additional Comments:
+----------------------------------------------------------------------------------
+
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+entity KEYPAD is
+    Port ( 
+        rows    : in  STD_LOGIC_VECTOR (3 downto 0);
+        columns : in  STD_LOGIC_VECTOR (3 downto 0);
+        dout    : out STD_LOGIC_VECTOR (7 downto 0)
+    );
+end KEYPAD;
+
+architecture Behavioral of KEYPAD is
+begin
+    process(rows, columns)
+    begin
+        if (rows = "0001") then
+            if (columns = "0001") then
+                dout <= "00111111"; -- 0
+            elsif (columns = "0010") then
+                dout <= "00000110"; -- 1
+            elsif (columns = "0100") then
+                dout <= "01011011"; -- 2
+            elsif (columns = "1000") then
+                dout <= "01001111"; -- 3
+            end if;
+
+        elsif (rows = "0010") then
+            if (columns = "0001") then
+                dout <= "01100110"; -- 4
+            elsif (columns = "0010") then
+                dout <= "01101101"; -- 5
+            elsif (columns = "0100") then
+                dout <= "01111101"; -- 6
+            elsif (columns = "1000") then
+                dout <= "00000111"; -- 7
+            end if;
+
+        elsif (rows = "0100") then
+            if (columns = "0001") then
+                dout <= "01111111"; -- 8
+            elsif (columns = "0010") then
+                dout <= "01100111"; -- 9
+            elsif (columns = "0100") then
+                dout <= "01110111"; -- A
+            elsif (columns = "1000") then
+                dout <= "01111100"; -- B
+            end if;
+
+        elsif (rows = "1000") then
+            if (columns = "0001") then
+                dout <= "00111001"; -- C
+            elsif (columns = "0010") then
+                dout <= "01011110"; -- D
+            elsif (columns = "0100") then
+                dout <= "01111001"; -- E
+            elsif (columns = "1000") then
+                dout <= "01110001"; -- F
+            end if;
+
+        else
+            dout <= (others => '0');  -- Default output
+        end if;
+    end process;
+end Behavioral;
+
+
+
+
+
+-----------------
+-----
+--rows = 0100 ;
+--columns = 0010 ;
+-- dout[7,0] = 01100111 ;
